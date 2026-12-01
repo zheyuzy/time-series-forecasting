@@ -45,3 +45,12 @@ The same expanding history is used for every model. No scaler or model sees the 
 python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+
+## Model comparison done properly
+
+RMSE leaderboards are not evidence. `src/stat_tests.py` adds:
+
+- **Diebold-Mariano tests** with HAC (Newey-West style) loss differentials, so "LSTM beats ARIMA" comes with a p-value that survives overlapping forecast horizons.
+- **Economic evaluation** — vol-scaled sign strategy PnL net of transaction costs. A model can win on RMSE and still lose money; this catches that.
+
+Forecasts are evaluated walk-forward with scalers fit inside each fold only.
