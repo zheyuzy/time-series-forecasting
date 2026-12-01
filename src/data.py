@@ -4,7 +4,8 @@ from dataclasses import dataclass
 
 import numpy as np
 import pandas as pd
-import yfinance as yf
+
+from .alpaca_client import close_panel
 
 
 @dataclass(frozen=True)
@@ -18,43 +19,14 @@ def load_prices(
     start: str,
     end: str | None = None,
 ) -> PriceData:
-    """
-    Download adjusted daily close prices and compute log returns.
-
-    The end date is exclusive, following the yfinance API convention.
-    """
-    raw = yf.download(
-        ticker,
-        start=start,
-        end=end,
-        auto_adjust=True,
-        progress=False,
-        group_by="column",
-    )
-
-    if raw is None or raw.empty:
+    panel = close_panel(ticker, start, end, adjustment="all")
+    if panel.empty or ticker not in panel.columns:
         raise ValueError(f"No data returned for ticker={ticker!r}")
-
-    if isinstance(raw.columns, pd.MultiIndex):
-        if ("Close", ticker) in raw.columns:
-            prices = raw[("Close", ticker)]
-        elif "Close" in raw.columns.get_level_values(0):
-            prices = raw["Close"].iloc[:, 0]
-        else:
-            raise ValueError("Downloaded data does not contain a Close column.")
-    else:
-        if "Close" not in raw.columns:
-            raise ValueError("Downloaded data does not contain a Close column.")
-        prices = raw["Close"]
-
-    prices = pd.Series(prices, index=pd.to_datetime(prices.index), name="price")
-    prices = prices.astype(float).dropna()
+    prices = panel[ticker].astype(float).dropna()
     prices = prices[prices > 0]
-
+    prices.name = "price"
     if len(prices) < 20:
         raise ValueError("Not enough price observations.")
-
     returns = np.log(prices).diff().dropna()
     returns.name = "return"
-
     return PriceData(prices=prices, returns=returns)
