@@ -54,3 +54,7 @@ RMSE leaderboards are not evidence. `src/stat_tests.py` adds:
 - **Economic evaluation** — vol-scaled sign strategy PnL net of transaction costs. A model can win on RMSE and still lose money; this catches that.
 
 Forecasts are evaluated walk-forward with scalers fit inside each fold only.
+
+## BTC sidekick (Deribit)
+
+`btc_sidekick/forecast.py` forecasts BTC realized variance (from hourly Deribit perp bars) with HAR-RV against EWMA and naive benchmarks, judged by QLIKE and Diebold-Mariano tests. Volatility is the forecastable part of BTC; returns mostly are not — this sidekick shows the difference with proper tests instead of cherry-picked RMSE.
