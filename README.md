@@ -58,3 +58,17 @@ Forecasts are evaluated walk-forward with scalers fit inside each fold only.
 ## BTC sidekick (Deribit)
 
 `btc_sidekick/forecast.py` forecasts BTC realized variance (from hourly Deribit perp bars) with HAR-RV against EWMA and naive benchmarks, judged by QLIKE and Diebold-Mariano tests. Volatility is the forecastable part of BTC; returns mostly are not — this sidekick shows the difference with proper tests instead of cherry-picked RMSE.
+
+### Kaggle horse race (Jun–Dec 2024, hourly)
+
+A GPU-scale version of the same question ran on Kaggle: HAR-RV vs GARCH-t vs EGARCH-t vs a 5-seed LSTM vs persistence on BTC hourly realized variance (2022–2024 data, monthly walk-forward refits, 5,129 test hours, QLIKE loss, Diebold-Mariano with Holm correction, bootstrap CIs).
+
+| Model | Mean QLIKE | Median QLIKE |
+|---|---|---|
+| HAR-RV | 0.558 | 0.317 |
+| GARCH-t | 0.608 | 0.316 |
+| EGARCH-t | 0.615 | 0.425 |
+| LSTM (5-seed mean) | 0.929 | 0.506 |
+| Persistence | 86.248 | 0.169 |
+
+HAR-RV beats GARCH-t with Holm p = 0.032; the LSTM is significantly worse than all three classical models (Holm p ≈ 0; seeds ranged 0.81–1.02, so it is not one bad seed). Persistence shows why mean and median must be reported together: best in a typical hour, catastrophic in spike hours. One asset, one window, one loss — but the well-specified simple model won again.
